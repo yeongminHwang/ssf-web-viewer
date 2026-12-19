@@ -370,9 +370,7 @@ html body .camera-tile{min-height:0}
 html body .camera-tile[hidden]{display:none!important}
 
 
-html body .view-grid[data-count="1"] .stage{
- max-height:64vh;
-}
+
 
 
 html body #viewer:fullscreen .stage{max-height:none}
@@ -413,24 +411,11 @@ html body select:focus-visible{
 
  html[data-theme=glass] .viewer{width:100%}
 
- html[data-theme=glass] .viewer:not(:fullscreen)
- .view-grid[data-count="3"]{
-   grid-template-columns:2fr 1fr;
-   gap:10px;
-   max-width:min(100%,119vh);
-   margin:auto;
- }
+ 
 
- html[data-theme=glass] .viewer:not(:fullscreen)
- .view-grid[data-count="3"] article:first-child{
-   grid-row:span 2;
- }
+ 
 
- html[data-theme=glass] .viewer:not(:fullscreen)
- .view-grid[data-count="3"] article:first-child .stage{
-   flex:1;
-   aspect-ratio:auto;
- }
+ 
 
  html[data-theme=glass] .stage canvas{
    position:absolute;
@@ -579,29 +564,16 @@ html #viewer:fullscreen .controls{display:none!important}
    grid-template-columns:repeat(2,minmax(0,1fr));
  }
 
- html[data-theme] body .viewer:not(:fullscreen)
- .view-grid[data-count="3"]{
-   grid-template-columns:repeat(2,minmax(0,1fr));
- }
+ 
 
- html[data-theme] body .viewer:not(:fullscreen)
- .view-grid[data-count="3"] article:first-child{
-   grid-column:1/-1;
-   grid-row:auto;
- }
+ 
 
- html[data-theme] body .viewer:not(:fullscreen)
- .view-grid[data-count="3"] article:first-child .stage{
-   aspect-ratio:16/9;
-   flex:none;
-   max-height:40vh;
- }
+ 
 }
 
 @media(max-width:620px){
 
- html[data-theme] body .side,
- html[data-theme] body .viewer:not(:fullscreen) .view-grid{
+ html[data-theme] body .side{
    grid-template-columns:minmax(0,1fr)!important;
  }
 
@@ -702,6 +674,111 @@ html #viewer:fullscreen .controls{display:none!important}
 #hover4[hidden]{display:none}
 #timeline::-moz-range-thumb{width:15px;height:15px;border:1px solid #fff8;border-radius:50%;background:var(--text)}
 
+
+/* Equal-size, centered camera layout (1, 2 or 2×2 channels).
+   Keep the decoded frame at 16:9 and never stretch it to fill a tile. */
+#viewer:not(:fullscreen) #viewGrid {
+  width:100%;
+  max-width:min(1050px,119vh);
+  margin:0 auto;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-auto-rows:auto;
+  gap:10px;
+  justify-content:center;
+  align-items:stretch;
+  background:transparent;
+}
+#viewer:not(:fullscreen) #viewGrid[data-count="1"] {
+  max-width:min(1050px,113.78vh);
+  grid-template-columns:minmax(0,1fr);
+}
+#viewer:not(:fullscreen) .viewtop {
+  width:100%;
+  max-width:min(1050px,119vh);
+  margin:0 auto;
+  padding:4px 0 12px;
+}
+#viewer:not(:fullscreen):has(#viewGrid[data-count="1"]) .viewtop {
+  max-width:min(1050px,113.78vh);
+}
+#viewer:not(:fullscreen) #viewGrid > .camera-tile {
+  grid-column:auto;
+  grid-row:auto;
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+}
+#viewer:not(:fullscreen) #viewGrid > .stage,
+#viewer:not(:fullscreen) #viewGrid > .camera-tile > .stage {
+  width:100%;
+  height:auto;
+  max-height:none;
+  min-height:0;
+  flex:0 0 auto;
+  aspect-ratio:16/9;
+  border-radius:0;
+}
+#viewer:not(:fullscreen) #viewGrid > .stage { border-radius:18px; }
+#viewer:not(:fullscreen) #viewGrid .stage canvas {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+/* A 3-channel layout uses the first 3 cells of the centered 2×2 grid.
+   The fourth cell is deliberately empty. Identical chrome height keeps
+   every actual video viewport the same size. */
+#viewer:not(:fullscreen) #viewGrid .tile-top {
+  min-height:44px;
+  height:44px;
+  flex:0 0 44px;
+  flex-wrap:nowrap;
+  align-items:center;
+}
+#viewer:not(:fullscreen) #viewGrid .tile-actions {
+  flex-wrap:nowrap;
+  flex-shrink:0;
+}
+#viewer:not(:fullscreen) #viewGrid .tile-title {
+  flex:1 1 auto;
+  min-width:0;
+}
+@media(max-width:620px) {
+  #viewer:not(:fullscreen) #viewGrid {
+    max-width:100%;
+    gap:6px;
+  }
+  #viewer:not(:fullscreen) .viewtop { max-width:100%; }
+  #viewer:not(:fullscreen) #viewGrid:not([data-count="1"]) .tile-top {
+    height:66px;
+    flex-basis:66px;
+    padding:5px 6px;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:space-between;
+  }
+  #viewer:not(:fullscreen) #viewGrid:not([data-count="1"]) .tile-title {
+    flex:0 1 auto;
+  }
+  #viewer:not(:fullscreen) #viewGrid:not([data-count="1"]) .tile-actions {
+    justify-content:space-between;
+    gap:2px;
+  }
+  #viewer:not(:fullscreen) #viewGrid:not([data-count="1"]) .tile-actions button {
+    font-size:10px;
+    padding:4px 5px;
+    min-height:25px;
+  }
+}
+/* Video-only fullscreen: two equal columns for 2–4 channels and
+   one column for a single channel. Retain the existing black background. */
+html #viewer:fullscreen #viewGrid {
+  grid-auto-rows:minmax(0,1fr)!important;
+  align-items:stretch;
+  justify-content:center;
+}
 </style></head><body>
 <header><div class="brand"><span class="mark">▶</span><strong>SSF Web Viewer</strong><small>로컬 CCTV 재생</small></div><div class="private">영상 서버 전송 없음</div><button id="open4" type="button">파일 열기</button></header>
 <main><section class="panel viewer" id="viewer" tabindex="-1"><div class="viewtop"><div class="viewhead"><strong id="filename">선택된 영상 없음</strong><span id="masterClock">—</span></div><button id="split" disabled>분할 보기</button></div><div class="view-grid" id="viewGrid" data-count="1"><div class="stage"><div class="tile-empty"><strong>SSF 영상을 열어주세요</strong><span>여러 채널의 파일을 한 번에 선택할 수 있습니다.</span></div></div></div><div class="controls"><div><input class="range" id="timeline" aria-label="영상 탐색" type="range" min="0" max="1" value="0" step="1" disabled><div class="timeline"><span id="elapsed">00:00:00</span><span id="duration">00:00:00</span></div></div><div class="row"><button data-control id="play" class="primary" disabled>▶ 재생</button><button data-control data-skip="-60000" disabled>−1분</button><button data-control data-skip="-10000" disabled>−10초</button><button data-control data-skip="10000" disabled>+10초</button><button data-control data-skip="60000" disabled>+1분</button><span class="spacer"></span><label for="speed">배속</label><select data-control id="speed" disabled><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option><option value="16">16×</option></select><button data-control id="full" title="영상만 전체화면 · Esc 또는 F로 종료" disabled>전체화면</button></div><div class="row"><label for="jump">촬영 시각 이동</label><input data-control id="jump" type="datetime-local" step="1" disabled><button data-control id="go" disabled>이동</button></div><div id="status" class="status" aria-live="polite">SSF 파일을 선택하면 재생을 준비합니다.</div></div></section>
