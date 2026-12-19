@@ -155,3 +155,18 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Private recordings and derivatives — never commit
+*.[sS][sS][fF]
+*.[tT][tT][xX]
+*.[mM][pP]4
+*.[aA][vV][iI]
+*.[hH]26[45]
+*.[hH][eE][vV][cC]
+*.[mM][kK][vV]
+*.[mM][oO][vV]
+/recordings/
+/local-data/
+/private/
+/thumbnails/
+.DS_Store
